@@ -6,12 +6,12 @@ diffusion:
   train_batch_size: 32
   train_lr: 8.0e-05
   train_num_steps: 2000
-continue_logic_synthesis_with_diffusion:
+continuous_logic_synthesis_with_diffusion:
   batch_size: 30
   eta: 10
   k: '1.0'
   n: 1
-continue_logic_synthesis_without_diffusion:
+continuous_logic_synthesis_without_diffusion:
   eta: 1
   num_iterations: 500
 mtl_model:
