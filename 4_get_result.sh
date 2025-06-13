@@ -1,0 +1,1 @@
+python ./utils/get_result.py
