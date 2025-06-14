@@ -597,7 +597,7 @@ class GaussianDiffusion1D(Module):
                     design_perf = surrogate_model.run_mtl(x_clone,skip_embedding=True)
                     delays,areas=surrogate_model.denomalize_data(design_perf,design_perf)
 
-                    losses=loss_fn(delays,areas)
+                    losses,qors=loss_fn(delays,areas)
                     design_obj=losses.mean()
                 
                     grad_design = grad(design_obj, x_clone)[0]

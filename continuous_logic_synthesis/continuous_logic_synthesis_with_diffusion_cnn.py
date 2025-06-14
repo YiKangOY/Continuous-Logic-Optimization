@@ -7,8 +7,8 @@ import pickle
 import sys, os
 sys.path.append(os.path.join(os.path.dirname(__file__), '.'))
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
-from utils.config import config, device
-from utils.data_manager import DataManager
+from utils.config_cnn import config, device
+from utils.data_manager_min_max import DataManager
 # from eval_env.mtl_env import MTLEnv, env_init
 from model.denoising_diffusion_pytorch.denoising_diffusion_pytorch_1d_cnn import GaussianDiffusion1D, Unet1D
 from eval_env.mtl_env_cnn import MTLEnv, env_init
@@ -81,7 +81,6 @@ def main(args,env, data_manager, device):
 
     # PLOT
     flows=data['flow']
-    pred_qors=data['pred_qor'].T
     pred_d=data['pred_d'].T
     pred_a=data['pred_a'].T
 
@@ -116,7 +115,6 @@ def main(args,env, data_manager, device):
     with open(os.path.join(dest_path, f"data_list_{perf}_with_diffusion.pkl"), 'wb') as f:
         pickle.dump(data, f)
 
-    pred_qor = data['pred_qor']
     pred_d = data['pred_d']
     pred_a = data['pred_a']
     real_qor = data['real_qor']
@@ -126,7 +124,6 @@ def main(args,env, data_manager, device):
     # Determine which performance metric to use for selecting the best index
     if perf == 'QoR':
         selected_real = data['real_qor'].T
-        selected_pred = data['pred_qor'].T
         ylabel = 'QoR'
         pred_min_index = selected_pred[:, -1].argmin()
     elif perf == 'Delay':
@@ -143,7 +140,6 @@ def main(args,env, data_manager, device):
         raise ValueError("Invalid perf value. Must be 'QoR', 'Delay', or 'Area'.")
     # Extract the best real and predicted values based on the selected index
     best_real_qor = data['real_qor'][pred_min_index].item()
-    best_pred_qor = data['pred_qor'].T[:, -1][pred_min_index].item()
     best_real_d = data['real_d'][pred_min_index].item()
     best_pred_d = data['pred_d'].T[:, -1][pred_min_index].item()
     best_real_a = data['real_a'][pred_min_index].item()
@@ -151,7 +147,7 @@ def main(args,env, data_manager, device):
     print("===========")
     print(pred_min_index)
     print(selected_real[-1],selected_pred[:,-1])
-    print(best_real_qor,best_pred_qor)
+    print(best_real_qor)
     print(best_real_d,best_pred_d)
     print(best_real_a,best_pred_a)
 
@@ -164,7 +160,7 @@ def main(args,env, data_manager, device):
         axs = np.array([axs]).reshape(rows, cols)
 
     # Plot the data for each flow
-    for index, (p_value, p_qor, p_d, p_a) in enumerate(zip(selected_pred, pred_qor.T, pred_d.T, pred_a.T)):
+    for index, (p_value, p_d, p_a) in enumerate(zip(selected_pred, pred_d.T, pred_a.T)):
         ax = axs[index // cols, index % cols]
         ax.plot(p_value, label=f'Predicted {ylabel}', linestyle='-')
         # ax.plot(r_value, label=f'Real {ylabel}', linestyle='--')
@@ -177,7 +173,7 @@ def main(args,env, data_manager, device):
         r_d=real_d[index].item()
         r_a=real_a[index].item()
         ax.set_title(
-            f'Batch {index}\nLast QoR: {r_q:.3f} ({p_qor[-1]:.3f})\n'
+            f'Batch {index}\nLast QoR: {r_q:.3f}\n'
             f'Delay: {r_d:.3f} ({p_d[-1]:.3f}) Area: {r_a:.3f} ({p_a[-1]:.3f})',
             fontsize=16
         )
@@ -191,7 +187,7 @@ def main(args,env, data_manager, device):
 
     # Set the overall figure title
     fig.suptitle(
-        f"Using nn.Embedding.\nBest QoR: {best_real_qor:.3f} ({best_pred_qor:.3f})\n"
+        f"Using nn.Embedding.\nBest QoR: {best_real_qor:.3f}\n"
         f"Delay: {best_real_d:.3f} ({best_pred_d:.3f}) Area: {best_real_a:.3f} ({best_pred_a:.3f})",
         fontsize=20, fontweight='bold'
     )

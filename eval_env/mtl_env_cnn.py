@@ -9,7 +9,7 @@ import re
 import sys, os
 sys.path.append(os.path.join(os.path.dirname("__file__"), '.'))
 sys.path.append(os.path.join(os.path.dirname("__file__"), '..'))
-from utils.config import load_config
+from utils.config_cnn import load_config
 # from model.mtl_model.utils.gnn_cross import MTFormer_MLP_2,MTFormer_MLP_2_WITHOUT_GNN
 from model.mtl_model.trains.train_cnn import CNN_Regression
 

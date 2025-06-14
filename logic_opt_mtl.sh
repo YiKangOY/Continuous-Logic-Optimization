@@ -7,18 +7,31 @@ data_folder=${design_name}_${design_index}
 dest_path=$(awk -F': ' '/dest_path/{print $2}' config.yaml)
 seed=$(awk -F': ' '/^  seed: [0-9]+/{print $2}' config.yaml)
 
-python -u ./model/mtl_model/trains/train_cnn.py \
+python ./utils/prepare_data_max.py
+
+python -u ./model/mtl_model/trains/multi_train.py \
   --data_folder  ./dataset/epfl_sequence_dataset/${data_folder} \
-  --dest_folder ${dest_path}/model_output/run_multi_modelMTF_layer2_lr0.0005_batch256_gemb8_emb50_std0_epo500_num_heads4 \
+  --dest_folder ${dest_path}/${design_name}/model_output \
   --graph_folder ./dataset/epfl_graph_dataset \
+  --lr 0.0005 \
   --batch_size 256 \
   --epochs 500 \
   --device ${device} \
+  --if_std 0 \
+  --model MTF_2_WITHOUT_GNN \
+  --mode both \
+  --layer_num 2 \
+  --num_heads 4 \
   --emb_dim 50 \
+  --graph_emb 8 \
   --seed ${seed} \
-  
-python ./model/denoising_diffusion_pytorch/trains/train_diffusion_model_cnn.py
 
-python ./continuous_logic_synthesis/continuous_logic_synthesis_with_diffusion_cnn.py
+python ./model/denoising_diffusion_pytorch/trains/train_diffusion_model.py
 
-python ./utils/get_result_cnn.py
+python ./continuous_logic_synthesis/continuous_logic_synthesis_with_diffusion.py
+
+python ./utils/get_result.py
+
+python ./continuous_logic_synthesis/continuous_logic_synthesis_without_diffusion.py
+
+python ./utils/tsne.py

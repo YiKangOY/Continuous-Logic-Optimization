@@ -154,7 +154,11 @@ def training(model, device,
     # training loop
     model.train()
     for epoch in range(num_epochs):
-        for ((flow, flow_len), label_d, labels), _ in train_loader:
+        for ((flow, flow_len), label_d, label_a), _ in train_loader:
+            if args.performance=="Area":
+                labels = label_a.to(device)
+            elif args.performance=="Delay":
+                labels = label_d.to(device)
             labels = labels.to(device)
             graph_lable=flow[:,0].to(device)
             flow = flow[:, 1:].to(device)
@@ -189,8 +193,11 @@ def training(model, device,
                 model.eval()
                 with torch.no_grad():                    
                     # validation loop
-                    for ((flow, flow_len), label_d, labels), _ in valid_loader:
-                        labels = labels.to(device)
+                    for ((flow, flow_len), label_d, label_a), _ in valid_loader:
+                        if args.performance=="Area":
+                            labels = label_a.to(device)
+                        elif args.performance=="Delay":
+                            labels = label_d.to(device)
                         graph_lable=flow[:,0].to(device)
                         flow = flow[:, 1:].to(device)                        
                         flow_len = (flow_len-1).to("cpu")
@@ -238,20 +245,15 @@ def training(model, device,
 
  
 def set_seed(seed=33):
-    """
-    设置随机种子以确保实验的可重复性。
-    参数:
-    seed (int): 用来初始化随机数生成器的种子。
-    """
-    random.seed(seed)       # Python的内置随机库
-    np.random.seed(seed)    # NumPy的随机库
-    torch.manual_seed(seed) # PyTorch的随机库
+    random.seed(seed)     
+    np.random.seed(seed)    
+    torch.manual_seed(seed) 
     print(f"seed{seed}")
     if torch.cuda.is_available():
-        torch.cuda.manual_seed(seed)            # PyTorch的CUDA随机库
-        torch.cuda.manual_seed_all(seed)        # 如果使用多GPU，为所有GPU设置种子
-        torch.backends.cudnn.deterministic = True  # 确保CUDA的行为一致性
-        torch.backends.cudnn.benchmark = False     # 如果网络输入数据维度或类型上变化不大，关闭benchmark以避免系统自动寻找最快的操作
+        torch.cuda.manual_seed(seed)            
+        torch.cuda.manual_seed_all(seed)        
+        torch.backends.cudnn.deterministic = True  
+        torch.backends.cudnn.benchmark = False
         print(f"gpu seed{seed}")
     os.environ['CUBLAS_WORKSPACE_CONFIG'] = ":4096:2"
 
@@ -310,9 +312,11 @@ def testing(model,optimizer, device, test_loader, graph_loader, args):
         model.to(device)
         model.eval()
         with torch.no_grad():
-            for ((flow, flow_len), label_d, labels), _ in test_loader:
-                labels = labels.to(device)
-
+            for ((flow, flow_len), label_d, label_a), _ in test_loader:
+                if args.performance=="Area":
+                    labels = label_a.to(device)
+                elif args.performance=="Delay":
+                    labels = label_d.to(device)
                 graph_lable=flow[:,0].to(device)
                 flow = flow[:, 1:].to(device)
                 flow_len = (flow_len-1).to("cpu")
@@ -360,8 +364,10 @@ def main():
     parser.add_argument('--data_folder', type=str)
     parser.add_argument('--graph_folder', type=str)
     parser.add_argument('--seed', type=int, help="random seed")
+    parser.add_argument('--performance', type=str)
+
     args = parser.parse_args()
-    
+
     if args.seed is not None:
         set_seed(args.seed)
 

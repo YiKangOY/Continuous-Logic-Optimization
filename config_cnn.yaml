@@ -27,6 +27,6 @@ settings:
   dest_path: ./results/
   device: 0
   graph_dataset_path: ./dataset/epfl_graph_dataset
-  performance: QoR
+  performance: Delay
   seed: 33
   sequence_dataset_path: ./dataset/epfl_sequence_dataset
