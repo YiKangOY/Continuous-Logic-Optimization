@@ -4,11 +4,10 @@ import matplotlib.pyplot as plt
 import sys,os
 sys.path.append(os.path.join(os.path.dirname("__file__"), '.'))
 sys.path.append(os.path.join(os.path.dirname("__file__"), '..'))
-from utils.data_manager import DataManager
-from model.denoising_diffusion_pytorch import Unet1D, GaussianDiffusion1D, Trainer1D, Dataset1D
+from utils.data_manager_max import DataManager
+from model.denoising_diffusion_pytorch.denoising_diffusion_pytorch_1d import Unet1D, GaussianDiffusion1D, Trainer1D, Dataset1D
 from utils.config import config, device
 from eval_env.mtl_env import MTLEnv
-
 
 def main(args,model,data_manager,device):
     unet_model = Unet1D(

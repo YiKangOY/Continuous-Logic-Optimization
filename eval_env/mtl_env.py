@@ -13,7 +13,7 @@ from utils.config import load_config
 from model.mtl_model.utils.gnn_cross import MTFormer_MLP_2,MTFormer_MLP_2_WITHOUT_GNN
 from model.mtl_model.utils.dataset_pyg import PygGraphPropPredDataset
 
-def inverse_min_max_normalize(column, min_val, max_val):
+def inverse_max_normalize(column, min_val, max_val):
     return column * max_val
 
 def env_init(device="cpu",k=5):
@@ -24,7 +24,7 @@ def env_init(device="cpu",k=5):
         f"{settings['design_name']}_{settings['design_index']}"
     )
     
-    df = pd.read_csv(os.path.join(data_folder, 'min_max.csv'))
+    df = pd.read_csv(os.path.join(data_folder, 'max.csv'))
     row = df.loc[0]
     
     normalize_data = (
@@ -86,7 +86,6 @@ class MTLEnv:
 
     @staticmethod
     def load_checkpoint(input_dim,emb_dim,graph_emb,layers,num_heads,load_path, optimizer=None, device='cpu'):
-        # model = MTFormer_MLP_2(input_dim=input_dim, emb_dim=emb_dim, graph_emb=graph_emb, layers = layers, num_heads=num_heads).to(device)
         model = MTFormer_MLP_2_WITHOUT_GNN(input_dim=input_dim, emb_dim=emb_dim, graph_emb=graph_emb, layers = layers, num_heads=num_heads).to(device)
 
         if load_path==None:
@@ -203,14 +202,13 @@ class MTLEnv:
         return output_d, output_a
 
     def denomalize_data(self,output_d,output_a):
-        # min_max
         area_min=self.normalize_data[0]
         area_max=self.normalize_data[1]
         delay_min=self.normalize_data[2]
         delay_max=self.normalize_data[3]
     
-        output_d=inverse_min_max_normalize(output_d,delay_min,delay_max)
-        output_a=inverse_min_max_normalize(output_a,area_min,area_max)
+        output_d=inverse_max_normalize(output_d,delay_min,delay_max)
+        output_a=inverse_max_normalize(output_a,area_min,area_max)
 
         # Adjust real D/A values
         output_d *= 5000
@@ -222,19 +220,18 @@ class MTLEnv:
         return qor
 
     def reverse_embedding_grad(self,embbed_data):
-        # 反向查找嵌入向量对应的索引
         output_indices = []
         rev_list=[]
-        for i in range(embbed_data.shape[0]):  # 遍历每个批次
+        for i in range(embbed_data.shape[0]):  
             batch_output_indices = []
             batch_rev_list=[]
-            for j in range(embbed_data.shape[1]):  # 遍历每个输入
+            for j in range(embbed_data.shape[1]): 
                 rev_0=(embbed_data[i, j] - self.model.embedding.weight).abs().sum(1)[:7]
                 rev_1 = torch.zeros_like(rev_0, dtype=torch.bool)
                 rev_1[torch.argmin(rev_0)] = True
                 rev=rev_1.nonzero(as_tuple=False)
                 # rev = ((embbed_data[i, j] - self.model.embedding.weight).abs().sum(1) < 1e-6).nonzero(as_tuple=False)
-                batch_output_indices.append(rev.item())  # 获取索引的值
+                batch_output_indices.append(rev.item()) 
                 batch_rev_list.append(rev_0)
             output_indices.append(batch_output_indices)
             rev_list.append(torch.stack(batch_rev_list))

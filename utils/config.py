@@ -14,6 +14,12 @@ def get_best_model_epoch(df, maximize=False):
     epoch=int(min_row['Epochs'])
     return epoch
 
+# def get_best_model_epoch(df, maximize=False):
+#     column1 = 'MAPE'
+#     min_row = df.loc[df[column1].idxmin()]
+#     epoch=int(min_row['Epochs'])
+#     return epoch
+
 def load_config():
     with open("./config.yaml", 'r') as file:
         config = yaml.safe_load(file)

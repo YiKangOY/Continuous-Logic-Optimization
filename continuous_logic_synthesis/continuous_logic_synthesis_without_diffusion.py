@@ -14,7 +14,7 @@ sys.path.append(os.path.join(os.path.dirname("__file__"), '.'))
 sys.path.append(os.path.join(os.path.dirname("__file__"), '..'))
 
 from utils.config import config, device
-from utils.data_manager import DataManager
+from utils.data_manager_max import DataManager
 from eval_env.mtl_env import env_init
 
 
@@ -43,12 +43,9 @@ def main(args, env, data_manager, device):
             res_q = env.calculate_qor(res_d, res_a)
             loss = res_q.mean()  # Take the mean or sum as necessary for batch loss
             grad_design = grad(loss, x_embedding)[0]
-        print(x_embedding)
-
+        # print(x_embedding)
         x_embedding = x_embedding - 1e6 * grad_design
-
-        print('-----------------')
-        
+        # print('-----------------')
         data_list['x_embedding'].append(x_embedding_data)
         # data_list['flow'].append(x_reversed.numpy())  # Append the entire batch
         data_list['pred_d'].append(res_d.detach().numpy())

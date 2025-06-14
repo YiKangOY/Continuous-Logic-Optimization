@@ -7,39 +7,42 @@ def select_data(data,selected_index):
     new_data=data[data['flow'].str.startswith(selected_index)].reset_index(drop=True)
     return new_data
 
-def min_max_normalize(column, min_val, max_val):
-    # if min_val == max_val:
-    #     return pd.Series(1.0, index=column.index)  # 如果最小值和最大值相同，返回全0的Series
-    # return (column - min_val) / (max_val - min_val)
+def max_normalize(column, min_val, max_val):
     return column / max_val
     
 def get_new_dataset(dataset_name,all_multi,train_df,valid_df,test_df):
+    train_df['delay'] = pd.to_numeric(train_df['delay'], errors='coerce')
+    train_df['area'] = pd.to_numeric(train_df['area'], errors='coerce')
+    valid_df['delay'] = pd.to_numeric(valid_df['delay'], errors='coerce')
+    valid_df['area'] = pd.to_numeric(valid_df['area'], errors='coerce')
+    test_df['delay'] = pd.to_numeric(test_df['delay'], errors='coerce')
+    test_df['area'] = pd.to_numeric(test_df['area'], errors='coerce')
+
     # Min-Max
     delay_min = train_df['delay'].min()
     delay_max = train_df['delay'].max()
     area_min = train_df['area'].min()
     area_max = train_df['area'].max()
-    train_df['delay'] = min_max_normalize(train_df['delay'], delay_min, delay_max)
-    train_df['area'] = min_max_normalize(train_df['area'], area_min, area_max)
-    valid_df['delay'] = min_max_normalize(valid_df['delay'], delay_min, delay_max)
-    valid_df['area'] = min_max_normalize(valid_df['area'], area_min, area_max)
-    test_df['delay'] = min_max_normalize(test_df['delay'], delay_min, delay_max)
-    test_df['area'] = min_max_normalize(test_df['area'], area_min, area_max)
+    train_df['delay'] = max_normalize(train_df['delay'], delay_min, delay_max)
+    train_df['area'] = max_normalize(train_df['area'], area_min, area_max)
+    valid_df['delay'] = max_normalize(valid_df['delay'], delay_min, delay_max)
+    valid_df['area'] = max_normalize(valid_df['area'], area_min, area_max)
+    test_df['delay'] = max_normalize(test_df['delay'], delay_min, delay_max)
+    test_df['area'] = max_normalize(test_df['area'], area_min, area_max)
 
-    # 保存归一化后的数据集
     if not os.path.exists(dataset_name):
         os.mkdir(dataset_name)
     all_multi.to_csv(os.path.join(dataset_name,'all_multi.csv'), index=False)
-    train_df.to_csv(os.path.join(dataset_name,'train_min_max.csv'), index=False)
-    valid_df.to_csv(os.path.join(dataset_name,'valid_min_max.csv'), index=False)
-    test_df.to_csv(os.path.join(dataset_name,'test_min_max.csv'), index=False)
+    train_df.to_csv(os.path.join(dataset_name,'train_max.csv'), index=False)
+    valid_df.to_csv(os.path.join(dataset_name,'valid_max.csv'), index=False)
+    test_df.to_csv(os.path.join(dataset_name,'test_max.csv'), index=False)
     df = pd.DataFrame({
     'delay_min': [delay_min],
     'delay_max': [delay_max],
     'area_min': [area_min],
     'area_max': [area_max]
     })
-    df.to_csv(os.path.join(dataset_name,'min_max.csv'), index=False)
+    df.to_csv(os.path.join(dataset_name,'max.csv'), index=False)
 
 def main(design_name="mul8_7",design_index="e9",sequence_dataset_path='./'):    
     all_multi_path=os.path.join(sequence_dataset_path,'all_multi.csv')

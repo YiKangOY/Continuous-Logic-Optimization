@@ -13,7 +13,7 @@ python -u ./model/mtl_model/trains/multi_train.py \
   --graph_folder ./dataset/epfl_graph_dataset \
   --lr 0.0005 \
   --batch_size 256 \
-  --epochs 500 \
+  --epochs 10 \
   --device ${device} \
   --if_std 0 \
   --model MTF_2_WITHOUT_GNN \

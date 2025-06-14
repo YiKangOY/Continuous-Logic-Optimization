@@ -53,7 +53,6 @@ def main():
         data = pickle.load(f)
     real_a,_,_=get_best_result(data,performance,'real_a')
     _,real_d,_=get_best_result(data,performance,'real_d')
-
     if real_a<best_real_a:
         best_real_a=real_a
         best_real_a_k=str(k_value)

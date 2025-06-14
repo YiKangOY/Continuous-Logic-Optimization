@@ -433,7 +433,7 @@ def main():
     
 
     if not args.mode == 'induct':
-        train, valid, test = TabularDataset.splits(path=data_folder, train='train_min_max.csv', validation='valid_min_max.csv', test='test_min_max.csv',
+        train, valid, test = TabularDataset.splits(path=data_folder, train='train_max.csv', validation='valid_max.csv', test='test_max.csv',
          format='CSV', fields=fields, skip_header=True)
         
     (index_train,) = TabularDataset.splits(path=data_folder, train='all_multi.csv', 
