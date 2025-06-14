@@ -10,7 +10,7 @@ import sys, os
 sys.path.append(os.path.join(os.path.dirname("__file__"), '.'))
 sys.path.append(os.path.join(os.path.dirname("__file__"), '..'))
 from utils.config_cnn import load_config
-# from model.mtl_model.utils.gnn_cross import MTFormer_MLP_2,MTFormer_MLP_2_WITHOUT_GNN
+
 from model.mtl_model.trains.train_cnn import CNN_Regression
 
 from model.mtl_model.utils.dataset_pyg import PygGraphPropPredDataset
@@ -262,19 +262,18 @@ class MTLEnv:
         return qor
 
     def reverse_embedding_grad(self,embbed_data):
-        # 反向查找嵌入向量对应的索引
         output_indices = []
         rev_list=[]
-        for i in range(embbed_data.shape[0]):  # 遍历每个批次
+        for i in range(embbed_data.shape[0]):  
             batch_output_indices = []
             batch_rev_list=[]
-            for j in range(embbed_data.shape[1]):  # 遍历每个输入
+            for j in range(embbed_data.shape[1]): 
                 rev_0=(embbed_data[i, j] - self.model.embedding.weight).abs().sum(1)[:7]
                 rev_1 = torch.zeros_like(rev_0, dtype=torch.bool)
                 rev_1[torch.argmin(rev_0)] = True
                 rev=rev_1.nonzero(as_tuple=False)
                 # rev = ((embbed_data[i, j] - self.model.embedding.weight).abs().sum(1) < 1e-6).nonzero(as_tuple=False)
-                batch_output_indices.append(rev.item())  # 获取索引的值
+                batch_output_indices.append(rev.item()) 
                 batch_rev_list.append(rev_0)
             output_indices.append(batch_output_indices)
             rev_list.append(torch.stack(batch_rev_list))

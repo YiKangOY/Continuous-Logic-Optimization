@@ -37,101 +37,11 @@ import os
 destination_folder = 'dist_model_ckt/test'
 
 import random
+import re
+import datetime
+import joblib
+import csv
 
-# # Hybrid model
-# class Hybridmodel(nn.Module):
-#     def __init__(self, input_dim, emb_dim, hidden_dim=128, graph_emb=11):
-#         super(Hybridmodel, self).__init__()
-
-#         self.embedding = nn.Embedding(input_dim, emb_dim)
-#         self.lstm = nn.LSTM(input_size=emb_dim, hidden_size=hidden_dim, num_layers=3,
-#                             batch_first=True, bidirectional=True)
-
-#         self.linear = nn.ModuleList([
-#             nn.Linear(hidden_dim * 2, 200),  # 双向LSTM输出维度是hidden_dim的两倍
-#             nn.Linear(200, 100),
-#             nn.Linear(100, 1)
-#         ])
-
-#         self.norm = nn.ModuleList([
-#             nn.BatchNorm1d(200),
-#             nn.BatchNorm1d(100)
-#         ])
-
-#     def forward(self, text, text_len, graph_batch, skip_embedding=False):
-#         if not skip_embedding:
-#             text_emb = self.embedding(text)
-#         else:
-#             text_emb = text
-
-#         # packed_input = nn.utils.rnn.pack_padded_sequence(text_emb, text_len, batch_first=True, enforce_sorted=False)
-#         output, _ = self.lstm(text_emb)
-#         # output, _ = nn.utils.rnn.pad_packed_sequence(packed_output, batch_first=True)
-
-#         out = output[:, -1, :]
-
-#         flow_fea = F.relu(self.norm[0](self.linear[0](out)))
-#         flow_fea = F.dropout(flow_fea, p=0.4, training=self.training)
-
-#         flow_fea = F.relu(self.norm[1](self.linear[1](flow_fea)))
-#         flow_fea = F.dropout(flow_fea, p=0.4, training=self.training)
-
-#         flow_out = self.linear[2](flow_fea)
-#         flow_out = torch.squeeze(flow_out, 1)
-
-#         return flow_out, text_emb
-
-# class Hybridmodel(nn.Module):
-#     def __init__(self, input_dim, emb_dim, hidden_dim=64, graph_emb=11):
-#         super(Hybridmodel, self).__init__()
-
-#         self.embedding = nn.Embedding(input_dim, emb_dim)
-#         self.lstm = nn.LSTM(input_size=emb_dim, hidden_size=hidden_dim, num_layers=2,
-#                             batch_first=True, bidirectional=False)
-
-#         # self.gmodel = GNN(gnn_type = 'gin', num_tasks = 1, num_layer = 2, emb_dim = graph_emb, drop_ratio = 0.5, virtual_node = False)
-
-#         self.linear=ModuleList()
-#         self.linear.append(Linear(hidden_dim, 100))
-#         # self.linear.append(Linear(hidden_dim + graph_emb, 100))
-#         self.linear.append(Linear(100,100))
-#         self.linear.append(Linear(100,1))
-
-#         # self.norm=ModuleList()
-#         # self.norm.append(BatchNorm1d(100))
-#         # self.norm.append(BatchNorm1d(100))
-
-
-#     def forward(self, text, text_len, graph_batch,skip_embedding=False):
-#         if not skip_embedding:
-#             text_emb = self.embedding(text)
-#         else:
-#             text_emb = text
-#         text_emb = self.embedding(text)
-#         output, _ = self.lstm(text_emb)
-
-#         # packed_output, _ = self.lstm(packed_input)
-#         # packed_input = pack_padded_sequence(text_emb, text_len, batch_first=True, enforce_sorted=False)
-#         # packed_output, _ = self.lstm(packed_input)
-#         # output, _ = pad_packed_sequence(packed_output, batch_first=True)
-
-#         out = output[:, -1, :]
-#         combined_emb=out
-#         # g_emb = self.gmodel(graph_batch)
-#         # combined_emb = torch.cat((out, g_emb[text[:,0]-7]),1)
-
-#         flow_fea=F.relu(self.linear[0](combined_emb))
-#         # flow_fea=self.norm[0](flow_fea)
-#         # flow_fea=F.dropout(flow_fea,p=0.4,training=self.training)
-
-#         flow_fea=F.relu(self.linear[1](flow_fea))
-#         # flow_fea=self.norm[1](flow_fea)
-#         # flow_fea=F.dropout(flow_fea,p=0.4,training=self.training)
-
-#         flow_out=self.linear[2](flow_fea)
-#         flow_out = torch.squeeze(flow_out, 1)
-
-#         return flow_out, text_emb
 class Hybridmodel(nn.Module):
     def __init__(self, input_dim, emb_dim, hidden_dim=64, graph_emb=11):
         super(Hybridmodel, self).__init__()
@@ -154,9 +64,14 @@ class Hybridmodel(nn.Module):
         self.norm.append(BatchNorm1d(100))
 
 
-    def forward(self, text, text_len,graph_lable, graph_batch):
-
-        text_emb = self.embedding(text)
+    # def forward(self, text, text_len,graph_lable, graph_batch):
+    def forward(self, text, text_len, graph_lable, graph_batch, skip_embedding=False):
+        
+        if not skip_embedding:
+            text_emb = self.embedding(text)
+        else:
+            text_emb=text
+        # text_emb = self.embedding(text)
         output, _ = self.lstm(text_emb)
 
         # packed_input = pack_padded_sequence(text_emb, text_len, batch_first=True, enforce_sorted=False)
@@ -238,8 +153,12 @@ def training(model, device,
     # training loop
     model.train()
     for epoch in range(num_epochs):
-        for ((flow, flow_len), labels), _ in train_loader:         
-            labels = labels.to(device)
+        # for ((flow, flow_len), labels), _ in train_loader:         
+        for ((flow, flow_len), label_d, label_a), _ in train_loader:
+            if args.performance=="Area":
+                labels = label_a.to(device)
+            elif args.performance=="Delay":
+                labels = label_d.to(device)
             # flow = flow.to(device)
             # flow = flow[:, 1:].to(device)
             # flow_len = flow_len.to("cpu")
@@ -277,8 +196,11 @@ def training(model, device,
                 model.eval()
                 with torch.no_grad():                    
                     # validation loop
-                    for ((flow, flow_len), labels), _ in valid_loader:
-                        labels = labels.to(device)
+                    for ((flow, flow_len), label_d, label_a), _ in valid_loader:
+                        if args.performance=="Area":
+                            labels = label_a.to(device)
+                        elif args.performance=="Delay":
+                            labels = label_d.to(device)
                         graph_lable=flow[:,0].to(device)
                         flow = flow[:, 1:].to(device)                        
                         flow_len = (flow_len-1).to("cpu")
@@ -325,71 +247,18 @@ def training(model, device,
 
  
 def set_seed(seed=33):
-    """
-    设置随机种子以确保实验的可重复性。
-    参数:
-    seed (int): 用来初始化随机数生成器的种子。
-    """
-    random.seed(seed)       # Python的内置随机库
-    np.random.seed(seed)    # NumPy的随机库
-    torch.manual_seed(seed) # PyTorch的随机库
+    random.seed(seed)     
+    np.random.seed(seed)    
+    torch.manual_seed(seed) 
     print(f"seed{seed}")
     if torch.cuda.is_available():
-        torch.cuda.manual_seed(seed)            # PyTorch的CUDA随机库
-        torch.cuda.manual_seed_all(seed)        # 如果使用多GPU，为所有GPU设置种子
-        torch.backends.cudnn.deterministic = True  # 确保CUDA的行为一致性
-        torch.backends.cudnn.benchmark = False     # 如果网络输入数据维度或类型上变化不大，关闭benchmark以避免系统自动寻找最快的操作
+        torch.cuda.manual_seed(seed)            
+        torch.cuda.manual_seed_all(seed)        
+        torch.backends.cudnn.deterministic = True  
+        torch.backends.cudnn.benchmark = False
         print(f"gpu seed{seed}")
     os.environ['CUBLAS_WORKSPACE_CONFIG'] = ":4096:2"
 
-# def testing(model,optimizer, device, test_loader, graph_loader, args):
-#     from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
-#     from sklearn.metrics import mean_absolute_error, mean_squared_error
-#     import matplotlib.pyplot as plt
-
-#     # Load the checkpoint
-#     model.to(device)
-#     model.eval()
-
-#     # Get the graph_batch
-#     for graph_batch in graph_loader:
-#         graph_batch = graph_batch.to(device)
-#         break  # assuming only one batch
-
-#     y_pred = []
-#     y_true = []
-
-#     with torch.no_grad():
-#         for ((flow, flow_len), labels), _ in test_loader:
-#             labels = labels.to(device)
-#             flow = flow.to(device)
-#             # flow = flow[:, 1:].to(device)
-#             flow_len = flow_len.to("cpu")
-#             output,text_emb = model(flow, flow_len, graph_batch)
-#             y_pred.extend(output.tolist())
-#             y_true.extend(labels.tolist())
-
-#     # Compute evaluation metrics
-#     mae = mean_absolute_error(y_true, y_pred)
-#     rmse = mean_squared_error(y_true, y_pred, squared=False)
-#     print(f"Test MAE: {mae:.4f}")
-#     print(f"Test RMSE: {rmse:.4f}")
-
-#     # Generate the scatter plot
-#     plt.figure(figsize=(8,8))
-#     plt.scatter(y_true, y_pred, alpha=0.5)
-#     min_val = min(min(y_true), min(y_pred))
-#     max_val = max(max(y_true), max(y_pred))
-#     plt.plot([min_val, max_val], [min_val, max_val], 'r--')
-#     plt.xlabel('True Values')
-#     plt.ylabel('Predicted Values')
-#     plt.title('True vs Predicted Values')
-#     plt.savefig(args.dest_folder + '/test_scatter_plot_233.png')
-#     plt.show()
-import re
-import datetime
-import joblib
-import csv
 def load_checkpoint(load_path, model, optimizer, device):
 
     if load_path==None:
@@ -448,9 +317,11 @@ def testing(model,optimizer, device, test_loader, graph_loader, args):
         global_steps= 0
         model.eval()
         with torch.no_grad():
-            for ((flow, flow_len), labels), _ in test_loader:
-                labels = labels.to(device)
-
+            for ((flow, flow_len), label_d, label_a), _ in test_loader:
+                if args.performance=="Area":
+                    labels = label_a.to(device)
+                elif args.performance=="Delay":
+                    labels = label_d.to(device)
                 graph_lable=flow[:,0].to(device)
                 flow = flow[:, 1:].to(device)
                 flow_len = (flow_len-1).to("cpu")
@@ -468,7 +339,7 @@ def testing(model,optimizer, device, test_loader, graph_loader, args):
                 design.extend((graph_lable-7).tolist())
             global_steps+=1
         # tb_writer.add_scalars(args.dest_folder+"/test_MAPE", {'MAPE delay': np.mean(relative_error_d), 'MAPE area': np.mean(relative_error_a)}, global_steps)
-        output = pd.DataFrame({'design_name':design, 'flow_length':flow_l, 'label': y_true, 'prediction': y_pred, 'relative error delay': relative_error})
+        output = pd.DataFrame({'design_name':design, 'flow_length':flow_l, 'label': y_true, 'prediction': y_pred, 'relative error': relative_error})
         output.to_csv(args.dest_folder+'/logs/'+'infer_epo'+str(int(re.findall(r'\d+', file)[1]))+'.csv',index=False)
         print('relative error', np.mean(relative_error))
         with open(args.dest_folder+'/logs/'+'/testLog.csv', 'a') as f:
@@ -498,6 +369,7 @@ def main():
     parser.add_argument('--data_folder', type=str)
     parser.add_argument('--graph_folder', type=str)
     parser.add_argument('--seed', type=int, help="random seed")
+    parser.add_argument('--performance', type=str)
     args = parser.parse_args()
     
     if args.seed is not None:
@@ -519,13 +391,10 @@ def main():
     graph_loader = DataLoader(pyg_dataset, batch_size=32, shuffle=False)
 
     # Fields
-    # area_field = Field(sequential=False, use_vocab=False, batch_first=True, dtype=torch.float)
-    # flow_field = Field(lower=True, include_lengths=True, batch_first=True)
-    # fields = [ ('flow', flow_field), ('area', area_field)]
-
     delay_field = Field(sequential=False, use_vocab=False, batch_first=True, dtype=torch.float)
+    area_field = Field(sequential=False, use_vocab=False, batch_first=True, dtype=torch.float)
     flow_field = Field(lower=True, include_lengths=True, batch_first=True)
-    fields = [ ('flow', flow_field), ('delay', delay_field)]
+    fields = [('flow', flow_field), ('delay', delay_field),('area', area_field)]
 
     # TabularDataset
     print('Data loading from: {}'.format(data_folder))
@@ -533,9 +402,6 @@ def main():
                                            format='CSV', fields=fields, skip_header=True)
 
     # Iterators
-    # train_iter = BucketIterator(train, batch_size=args.batch_size, sort_key=lambda x: len(x.flow), device=device, sort=True, sort_within_batch=True)
-    # valid_iter = BucketIterator(valid, batch_size=args.batch_size, sort_key=lambda x: len(x.flow), device=device, sort=True, sort_within_batch=True)
-    # test_iter = BucketIterator(test, batch_size=args.batch_size, sort_key=lambda x: len(x.flow), device=device, sort=True, sort_within_batch=True)
     train_iter = BucketIterator(train, batch_size=args.batch_size, device=device, sort=False,shuffle=True)
     valid_iter = BucketIterator(valid, batch_size=args.batch_size, device=device, sort=False,shuffle=True)
     test_iter = BucketIterator(test, batch_size=args.batch_size, device=device, sort=False,shuffle=True)

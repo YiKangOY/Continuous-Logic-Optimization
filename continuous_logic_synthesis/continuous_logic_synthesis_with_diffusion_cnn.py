@@ -9,8 +9,7 @@ sys.path.append(os.path.join(os.path.dirname(__file__), '.'))
 sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 from utils.config_cnn import config, device
 from utils.data_manager_min_max import DataManager
-# from eval_env.mtl_env import MTLEnv, env_init
-from model.denoising_diffusion_pytorch.denoising_diffusion_pytorch_1d_cnn import GaussianDiffusion1D, Unet1D
+from model.denoising_diffusion_pytorch.denoising_diffusion_pytorch_1d_single import GaussianDiffusion1D, Unet1D
 from eval_env.mtl_env_cnn import MTLEnv, env_init
 
 import time

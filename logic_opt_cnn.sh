@@ -1,11 +1,12 @@
 #!/bin/bash
 echo "Begin"
-device=$(awk -F': ' '/device/{print $2}' config.yaml)
-design_name=$(awk -F': ' '/design_name/{print $2}' config.yaml)
-design_index=$(awk -F': ' '/design_index/{print $2}' config.yaml)
+device=$(awk -F': ' '/device/{print $2}' config_cnn.yaml)
+design_name=$(awk -F': ' '/design_name/{print $2}' config_cnn.yaml)
+design_index=$(awk -F': ' '/design_index/{print $2}' config_cnn.yaml)
 data_folder=${design_name}_${design_index}
-dest_path=$(awk -F': ' '/dest_path/{print $2}' config.yaml)
-seed=$(awk -F': ' '/^  seed: [0-9]+/{print $2}' config.yaml)
+dest_path=$(awk -F': ' '/dest_path/{print $2}' config_cnn.yaml)
+seed=$(awk -F': ' '/^  seed: [0-9]+/{print $2}' config_cnn.yaml)
+performance=$(awk -F': ' '/performance/{print $2}' config_cnn.yaml)
 
 python ./utils/prepare_data_min_max.py
 
@@ -18,6 +19,7 @@ python -u ./model/mtl_model/trains/train_cnn.py \
   --device ${device} \
   --emb_dim 50 \
   --seed ${seed} \
+  --performance ${performance}\
   
 python ./model/denoising_diffusion_pytorch/trains/train_diffusion_model_cnn.py
 

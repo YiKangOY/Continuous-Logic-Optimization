@@ -1,0 +1,32 @@
+diffusion:
+  command_num: 20
+  mtl_model_path: ''
+  seq_length: 50
+  timesteps: 500
+  train_batch_size: 32
+  train_lr: 8.0e-05
+  train_num_steps: 2000
+continuous_logic_synthesis_with_diffusion:
+  batch_size: 30
+  eta: 10
+  k: '1.0'
+  n: 1
+continuous_logic_synthesis_without_diffusion:
+  eta: 1
+  num_iterations: 500
+mtl_model:
+  emb_dim: 50
+  graph_emb: 8
+  input_dim: 40
+  layers: 2
+  num_heads: 4
+settings:
+  design_index: b2
+  design_name: mem_ctrl
+  design_path: ./designs/yosys/mem_ctrl.aig
+  dest_path: ./results/
+  device: 0
+  graph_dataset_path: ./dataset/epfl_graph_dataset
+  performance: Area
+  seed: 33
+  sequence_dataset_path: ./dataset/epfl_sequence_dataset
