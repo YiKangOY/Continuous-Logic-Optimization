@@ -57,12 +57,12 @@ if __name__ == "__main__":
     data_folder=os.path.join(settings["sequence_dataset_path"],settings["design_name"]+"_"+settings["design_index"])
     data_manager = DataManager(data_folder=data_folder,device=device)
 
-    model_settings=config['mtl_model']
-    model_path=config['diffusion']['mtl_model_path']
+    model_settings=config['surrogate_model']
+    model_path=config['surrogate_model']['model_path']
     model,_=MTLEnv.load_checkpoint(model_settings["input_dim"], model_settings["emb_dim"], model_settings["graph_emb"], model_settings["layers"], model_settings["num_heads"],model_path)
     model.eval()
 
     config['diffusion'].update(config["settings"])
-    config['diffusion'].update(config["mtl_model"])
+    config['diffusion'].update(config["surrogate_model"])
     main(config['diffusion'],model,data_manager,device)
     

@@ -5,7 +5,7 @@ import sys,os
 sys.path.append(os.path.join(os.path.dirname("__file__"), '.'))
 sys.path.append(os.path.join(os.path.dirname("__file__"), '..'))
 from utils.data_manager_min_max import DataManager
-from model.denoising_diffusion_pytorch.denoising_diffusion_pytorch_1d_cnn import Unet1D, GaussianDiffusion1D, Trainer1D, Dataset1D
+from model.denoising_diffusion_pytorch.denoising_diffusion_pytorch_1d_single import Unet1D, GaussianDiffusion1D, Trainer1D, Dataset1D
 from utils.config_cnn import config, device
 from eval_env.mtl_env_cnn import MTLEnv
 
@@ -49,7 +49,7 @@ def main(args,model,data_manager,device):
     plt.xlabel('Epoch')
     plt.ylabel('Loss')
     plt.title('Training Loss Curve')
-    plt.savefig(os.path.join(args["dest_path"],"diffusion_model_loss.png"))
+    plt.savefig(os.path.join(args["dest_path"],args["design_name"],"diffusion_model_loss.png"))
     # plt.show()
 
 if __name__ == "__main__":
@@ -57,12 +57,12 @@ if __name__ == "__main__":
     data_folder=os.path.join(settings["sequence_dataset_path"],settings["design_name"]+"_"+settings["design_index"])
     data_manager = DataManager(data_folder=data_folder,device=device)
 
-    model_settings=config['mtl_model']
-    model_path=config['diffusion']['mtl_model_path']
+    model_settings=config['surrogate_model']
+    model_path=config['surrogate_model']['model_path']
     model,_=MTLEnv.load_checkpoint(model_settings["input_dim"], model_settings["emb_dim"], model_settings["graph_emb"], model_settings["layers"], model_settings["num_heads"],model_path)
     model.eval()
 
     config['diffusion'].update(config["settings"])
-    config['diffusion'].update(config["mtl_model"])
+    config['diffusion'].update(config["surrogate_model"])
     main(config['diffusion'],model,data_manager,device)
     

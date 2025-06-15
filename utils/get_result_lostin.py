@@ -9,7 +9,7 @@ import numpy as np
 import sys
 sys.path.append(os.path.join(os.path.dirname("__file__"), '.'))
 sys.path.append(os.path.join(os.path.dirname("__file__"), '..'))
-from utils.config_cnn import config
+from utils.config_lostin import config
 
 def get_best_result(data,perf,opt_perf):
     # Determine which performance metric to use for selecting the best index

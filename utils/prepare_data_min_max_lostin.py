@@ -1,7 +1,7 @@
 import pandas as pd
 from tqdm import tqdm
 import os
-from config import config
+from config_lostin import config
 
 def select_data(data,selected_index):
     new_data=data[data['flow'].str.startswith(selected_index)].reset_index(drop=True)
@@ -61,7 +61,7 @@ def main(design_name="mul8_7",design_index="e9",sequence_dataset_path='./'):
     new_train=select_data(train,design_index)
     new_valid=select_data(valid,design_index)
     new_test=select_data(test,design_index)
-    print(new_train)
+    # print(new_train)
     get_new_dataset(os.path.join(sequence_dataset_path,f"{design_name}_{design_index}"),all_multi,new_train,new_valid,new_test)
     print("Sequence Dataset Init")
 

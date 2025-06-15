@@ -13,13 +13,13 @@ def get_best_model_epoch(df, maximize=False):
     return epoch
 
 def load_config():
-    with open("./config_cnn.yaml", 'r') as file:
+    with open("./config_lostin.yaml", 'r') as file:
         config = yaml.safe_load(file)
     if config['settings']['device'] == 'cpu':
         device = torch.device('cpu')
     else:
         device = torch.device('cuda:'+str(config['settings']['device']) if torch.cuda.is_available() else 'cpu')
-    if not os.path.isfile(config['diffusion']['mtl_model_path']) or len(config['diffusion']['mtl_model_path'])==0:
+    if not os.path.isfile(config['surrogate_model']['model_path']) or len(config['surrogate_model']['model_path'])==0:
         design_name = config["settings"]["design_name"]
         dest_path = config["settings"]["dest_path"]
         design_path=os.path.join(dest_path,design_name)
@@ -29,7 +29,7 @@ def load_config():
             test_log_df = pd.read_csv(test_log_path)        
             best_model_epoch = get_best_model_epoch(test_log_df)        
             if best_model_epoch:
-                config['diffusion']['mtl_model_path'] = os.path.join(model_path,f"model_batch_256_epo{best_model_epoch}.pt")
+                config['surrogate_model']['model_path'] = os.path.join(model_path,f"model_batch_256_epo{best_model_epoch}.pt")
         except FileNotFoundError:
             print(f"{test_log_path} not found.")
     return config, device
@@ -44,4 +44,4 @@ scripts_output_path=os.path.join(design_path,'scripts')
 os.makedirs(os.path.join(design_path,'model_output'), exist_ok=True)
 os.makedirs(scripts_output_path, exist_ok=True)
 
-shutil.copy("./config_cnn.yaml",scripts_output_path)
+shutil.copy("./config_lostin.yaml",scripts_output_path)

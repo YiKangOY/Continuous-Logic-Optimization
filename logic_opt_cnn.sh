@@ -8,11 +8,11 @@ dest_path=$(awk -F': ' '/dest_path/{print $2}' config_cnn.yaml)
 seed=$(awk -F': ' '/^  seed: [0-9]+/{print $2}' config_cnn.yaml)
 performance=$(awk -F': ' '/performance/{print $2}' config_cnn.yaml)
 
-python ./utils/prepare_data_min_max.py
+python ./utils/prepare_data_min_max_cnn.py
 
 python -u ./model/mtl_model/trains/train_cnn.py \
   --data_folder  ./dataset/epfl_sequence_dataset/${data_folder} \
-  --dest_folder ${dest_path}/model_output/run_multi_modelMTF_layer2_lr0.0005_batch256_gemb8_emb50_std0_epo500_num_heads4 \
+  --dest_folder ${dest_path}/${design_name}/model_output \
   --graph_folder ./dataset/epfl_graph_dataset \
   --batch_size 256 \
   --epochs 500 \

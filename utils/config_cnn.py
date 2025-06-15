@@ -19,7 +19,7 @@ def load_config():
         device = torch.device('cpu')
     else:
         device = torch.device('cuda:'+str(config['settings']['device']) if torch.cuda.is_available() else 'cpu')
-    if not os.path.isfile(config['diffusion']['mtl_model_path']) or len(config['diffusion']['mtl_model_path'])==0:
+    if not os.path.isfile(config['surrogate_model']['model_path']) or len(config['surrogate_model']['model_path'])==0:
         design_name = config["settings"]["design_name"]
         dest_path = config["settings"]["dest_path"]
         design_path=os.path.join(dest_path,design_name)
@@ -29,7 +29,7 @@ def load_config():
             test_log_df = pd.read_csv(test_log_path)        
             best_model_epoch = get_best_model_epoch(test_log_df)        
             if best_model_epoch:
-                config['diffusion']['mtl_model_path'] = os.path.join(model_path,f"model_batch_256_epo{best_model_epoch}.pt")
+                config['surrogate_model']['model_path'] = os.path.join(model_path,f"model_batch_256_epo{best_model_epoch}.pt")
         except FileNotFoundError:
             print(f"{test_log_path} not found.")
     return config, device

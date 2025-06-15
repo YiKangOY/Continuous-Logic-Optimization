@@ -36,10 +36,10 @@ def env_init(device="cpu",k=5):
         row['delay_max']
     )
     
-    model_path = config['diffusion']['mtl_model_path']
     design_path = settings['design_path']
     graph_path=settings['graph_dataset_path']
-    model_settings=config['mtl_model']
+    model_settings=config['surrogate_model']
+    model_path = model_settings['model_path']
     seq_length=settings['design_index']
     padding_num=model_settings['input_dim']-1
     

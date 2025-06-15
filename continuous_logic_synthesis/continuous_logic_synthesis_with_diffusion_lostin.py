@@ -201,7 +201,7 @@ def main(args,env, data_manager, device):
 if __name__ == '__main__':
     config['continuous_logic_synthesis_with_diffusion'].update(config["settings"])
     config['continuous_logic_synthesis_with_diffusion'].update(config["diffusion"])
-    config['continuous_logic_synthesis_with_diffusion'].update(config["mtl_model"])
+    config['continuous_logic_synthesis_with_diffusion'].update(config["surrogate_model"])
 
     args=config['continuous_logic_synthesis_with_diffusion']
     data_folder=os.path.join(args["sequence_dataset_path"],args["design_name"]+"_"+args["design_index"])
