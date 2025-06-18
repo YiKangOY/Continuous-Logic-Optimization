@@ -51,9 +51,7 @@ tar -zxvf designs.tar.gz
 tar -zxvf dataset.tar.gz
 ```
 
-## Continuous Logic Optimization
-
-### Supported Surrogate Models
+### 3. Continuous Logic Optimization
 
 You can choose among the following surrogate models (all external to this repo):
 
@@ -71,7 +69,7 @@ Configuration files:
 - `config_lostin.yaml`  
 - `config_cnn.yaml`
 
-### Workflow
+#### Workflow
 
 The pipeline includes the following steps:
 
@@ -81,7 +79,7 @@ The pipeline includes the following steps:
 4. Run continuous logic optimization using the diffusion model  
 5. Retrieve optimization results  
 
-### t-SNE Visulization
+#### t-SNE Visulization
 
 To run optimization **without** the diffusion model and visualize results via t-SNE, use:
 
