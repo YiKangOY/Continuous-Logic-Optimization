@@ -18,14 +18,14 @@ Opensource EDA tools needed: [yosys](https://github.com/YosysHQ/yosys), [abc](ht
 
 
 ## Code Structure
-1. Preprocessing RTL into graphs
+### 1. Preprocessing RTL into graphs
     ```
     cd 0_prepare_dataset
     ./graph_dataset_gen.sh
     ```
     This will generate graph data for MAPE evaluation, the designs are listed in `0_prepare_dataset/designlist.txt`
     
-2. Synthesizing sequences 
+### 2. Synthesizing sequences 
 
     You may synthesize sequences to obtain delay and area by your own, or you can directly use our synthesized sequence dataset.
     The library for synthesizing can be found in <https://github.com/scale-lab/DRiLLS/issues/10> or [LOSTIN](https://github.com/lydiawunan/LOSTIN).
@@ -44,7 +44,7 @@ Opensource EDA tools needed: [yosys](https://github.com/YosysHQ/yosys), [abc](ht
     ```
 
 ## Continuous Logic Optimization
-1. Our Method
+### 1. Our Method
 
 Run the following script:
 
@@ -64,7 +64,7 @@ This script performs the following steps:
 
 Configuration parameters are specified in `config.yaml`.
 
-2. Baseline: [LOSTIN](https://github.com/lydiawunan/LOSTIN) and [CNN](https://github.com/ycunxi/FLowGen-CNNs-DAC18)
+### 2. Baseline: [LOSTIN](https://github.com/lydiawunan/LOSTIN) and [CNN](https://github.com/ycunxi/FLowGen-CNNs-DAC18)
 
 Run the following script:
 
