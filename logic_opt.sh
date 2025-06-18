@@ -31,7 +31,3 @@ python ./model/denoising_diffusion_pytorch/trains/train_diffusion_model.py
 python ./continuous_logic_synthesis/continuous_logic_synthesis_with_diffusion.py
 
 python ./utils/get_result.py
-
-python ./continuous_logic_synthesis/continuous_logic_synthesis_without_diffusion.py
-
-python ./utils/tsne.py

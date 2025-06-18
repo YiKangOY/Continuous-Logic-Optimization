@@ -44,44 +44,42 @@ Opensource EDA tools needed: [yosys](https://github.com/YosysHQ/yosys), [abc](ht
     ```
 
 ## Continuous Logic Optimization
-### 1. Our Method
+### Supported Surrogate Models
+1. **[MTL](https://github.com/YiKangOY/Open-ASAP)**  
+  Run with:
+  ```bash
+  ./logic_opt.sh
+  ```
 
-Run the following script:
+2. **[LOSTIN](https://github.com/lydiawunan/LOSTIN)**
+  Run with:
+  ```bash
+  ./logic_opt_lostin.sh
+  ```
+3. **[CNN](https://github.com/ycunxi/FLowGen-CNNs-DAC18)**
+  Run with:
+  ```bash
+  ./logic_opt_cnn.sh
+  ```
 
-```bash
-./logic_opt.sh
-```
-
-This script performs the following steps:
-
+### Workflow
 - Pre-process the dataset  
-- Train a [MTL model](https://github.com/YiKangOY/Open-ASAP)  
+- Train a surrogate model  
 - Train a diffusion model  
 - Run continuous logic optimization using the diffusion model  
 - Retrieve results  
+
+Configuration parameters are specified in `config.yaml`, `config_lostin.yaml` and `config_cnn.yaml`.
+
+### t-SNE Visulization
 - Run continuous logic optimization **without** the diffusion model
 - Run t-SNE visualization  
+  Run with:
+  ```bash
+  ./logic_opt_grad.sh
+  ```
 
-Configuration parameters are specified in `config.yaml`.
-
-### 2. Baseline: [LOSTIN](https://github.com/lydiawunan/LOSTIN) and [CNN](https://github.com/ycunxi/FLowGen-CNNs-DAC18)
-
-Run the following script:
-
-```bash
-./logic_opt_lostin.sh
-./logic_opt_cnn.sh
-```
-
-This script performs the following steps:
-
-- Pre-process the dataset  
-- Train a LOSTIN/CNN model  
-- Train a diffusion model  
-- Run continuous logic optimization using the diffusion model  
-- Retrieve results from the diffusion-based optimization  
-
-Configuration parameters are specified in `config_lostin.yaml` and `config_cnn.yaml`.
+For this implementation, we use the default model, MTL model, as the surrogate model. The configuration parameters are specified in `config.yaml`
 
 ## Citation
 If you find our work helpful, please consider cite our work:
