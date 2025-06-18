@@ -1,5 +1,5 @@
-# ASAP: Accurate Synthesis Analysis and Prediction with Multi-Task Learning
-Yikang Ouyang, Sicheng Li, Dongsheng Zuo, Hanwei Fan, Yuzhe Ma. In  2023 ACM/IEEE 5th Workshop on Machine Learning for CAD (MLCAD), [paper](https://ieeexplore.ieee.org/abstract/document/10299840).
+# Efficient Continuous Logic Optimization with Diffusion Model
+Yikang Ouyang, Xiaofei Yu, Jiadong Zhu, Tinghuan Chen, Yuzhe Ma. In 2025 62th ACM/IEEE Design Automation Conference (DAC).
 
 Contact: youyang929 [ $\alpha$ $\tau$ ] connect.hkust-gz.edu.cn (for anti-spam purpose, sorry for the inconvenience)
 
@@ -25,7 +25,6 @@ Opensource EDA tools needed: [yosys](https://github.com/YosysHQ/yosys), [abc](ht
     ```
     This will generate graph data for MAPE evaluation, the designs are listed in `0_prepare_dataset/designlist.txt`
     
-    For datapath designs, please modify paths in python scripts executed in `graph_dataset_gen.sh` and change `designs` to `datapath`, `designlist.txt` to `datapah_list.txt`.
 2. Synthesizing sequences 
 
     You may synthesize sequences to obtain delay and area by your own, or you can directly use our synthesized sequence dataset.
@@ -46,29 +45,53 @@ Opensource EDA tools needed: [yosys](https://github.com/YosysHQ/yosys), [abc](ht
     After obtaining the raw dataset, there are some preprocessing, like the split of train/valid/test sets.
     This can be found in `0_prepare_dataset/sequence/process_dataset/transform.py`, you can directly execute it, the generated dataset will be stored in `temp` dir.
 
-## Multi-task Learning Model Training and inference.
-1. Training  and inference:
-    ```
-    cd model/mtl_model
-    ./train_mtl.sh
-    ```
-    If the "mode" in `train_mtl.sh` is set to `both`, it will do training and transductive testing, if set to `all`, it will do training, transductive testing, and inductive testing.
-2. Models
+## 1. Our Method
 
-    Models are defined in  `model/mtl_model/utils/gnn_cross.py`. For baseline models, please refer to [LOSTIN](https://github.com/lydiawunan/LOSTIN).
+Run the following script:
 
-## DSE evaluation
-This path contains scripts for computing hypervolumn for evaluating design space exploration results.  
-In `model/mtl_model/stata/dse_pareto.py`, fill the model output log csv files and it can compute pareto frontier based on model prediction.
+```bash
+./logic_opt.sh
+```
+
+This script performs the following steps:
+
+- Pre-process the dataset  
+- Train a Multi-Task Learning (MTL) model  
+- Train a diffusion model  
+- Run continuous logic optimization using the diffusion model  
+- Retrieve results from the diffusion-based optimization  
+- Run continuous logic optimization **without** the diffusion model (ablation study)  
+- Run t-SNE visualization  
+
+Configuration parameters are specified in `config.yaml`.
+
+## 2. Baseline: [LOSTIN-Based Optimization](https://github.com/lydiawunan/LOSTIN) and [CNN-Based Optimization](https://github.com/ycunxi/FLowGen-CNNs-DAC18)
+
+Run the following script:
+
+```bash
+./logic_opt_lostin.sh
+./logic_opt_cnn.sh
+```
+
+This script performs the following steps:
+
+- Pre-process the dataset  
+- Train a LOSTIN/CNN model  
+- Train a diffusion model  
+- Run continuous logic optimization using the diffusion model  
+- Retrieve results from the diffusion-based optimization  
+
+Configuration parameters are specified in `config_lostin.yaml` and `config_cnn.yaml`.
 
 ## Citation
 If you find our work helpful, please consider cite our work:
 ```
-@INPROCEEDINGS{Ouyang2023ASAP,
-  author={Ouyang, Yikang and Li, Sicheng and Zuo, Dongsheng and Fan, Hanwei and Ma, Yuzhe},
-  booktitle={2023 ACM/IEEE 5th Workshop on Machine Learning for CAD (MLCAD)}, 
-  title={ASAP: Accurate Synthesis Analysis and Prediction with Multi-Task Learning}, 
-  year={2023},
-  pages={1-6},
-  }
+@INPROCEEDINGS{Ouyang2025DAC,
+  author={Ouyang, Yikang and Yu, Xiaofei and Zhu, Jiadong and Chen, Tinghuan and Ma, Yuzhe},
+  booktitle={2025 62th ACM/IEEE Design Automation Conference (DAC)}, 
+  title={Efficient Continuous Logic Optimization with Diffusion Model}, 
+  year={2025},
+  pages={1-7},
+}
 ```
