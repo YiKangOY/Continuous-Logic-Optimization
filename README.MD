@@ -45,41 +45,39 @@ Opensource EDA tools needed: [yosys](https://github.com/YosysHQ/yosys), [abc](ht
 
 ## Continuous Logic Optimization
 ### Supported Surrogate Models
-1. **[MTL](https://github.com/YiKangOY/Open-ASAP)**  
-  Run with:
-  ```bash
-  ./logic_opt.sh
-  ```
 
-2. **[LOSTIN](https://github.com/lydiawunan/LOSTIN)**
-  Run with:
-  ```bash
-  ./logic_opt_lostin.sh
-  ```
-3. **[CNN](https://github.com/ycunxi/FLowGen-CNNs-DAC18)**
-  Run with:
-  ```bash
-  ./logic_opt_cnn.sh
-  ```
+You can choose among the following surrogate models (all external to this repo):
+
+| Surrogate Model | Run Command |
+|-----------------|-------------|
+| [**MTL**](https://github.com/YiKangOY/Open-ASAP) _(default)_ | `./logic_opt.sh` |
+| [**LOSTIN**](https://github.com/lydiawunan/LOSTIN) | `./logic_opt_lostin.sh` |
+| [**CNN**](https://github.com/ycunxi/FLowGen-CNNs-DAC18) | `./logic_opt_cnn.sh` |
+
+Each script performs the full pipeline described above, using the selected surrogate model.  
+
+Configuration files:
+- `config.yaml`
+- `config_lostin.yaml`  
+- `config_cnn.yaml`
 
 ### Workflow
-- Pre-process the dataset  
-- Train a surrogate model  
-- Train a diffusion model  
-- Run continuous logic optimization using the diffusion model  
-- Retrieve results  
 
-Configuration parameters are specified in `config.yaml`, `config_lostin.yaml` and `config_cnn.yaml`.
+The pipeline includes the following steps:
+
+1. Pre-process the dataset  
+2. Train a surrogate model  
+3. Train a diffusion model  
+4. Run continuous logic optimization using the diffusion model  
+5. Retrieve optimization results  
 
 ### t-SNE Visulization
-- Run continuous logic optimization **without** the diffusion model
-- Run t-SNE visualization  
-  Run with:
-  ```bash
-  ./logic_opt_grad.sh
-  ```
+To run optimization **without** the diffusion model and visualize results via t-SNE, use:
+```bash
+./logic_opt_grad.sh
+```
 
-For this implementation, we use the default model, MTL model, as the surrogate model. The configuration parameters are specified in `config.yaml`
+For this implementation, we use the MTL model as the default surrogate model. The configuration parameters are specified in `config.yaml`
 
 ## Citation
 If you find our work helpful, please consider cite our work:
