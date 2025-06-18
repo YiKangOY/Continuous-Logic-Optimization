@@ -37,15 +37,14 @@ Opensource EDA tools needed: [yosys](https://github.com/YosysHQ/yosys), [abc](ht
     0_prepare_dataset/sequence/process_dataset/collect_design.ipynb
     ```
     
-    Alternatively, you can directly use the synthesized sequence with delay and area labels.
+    Alternatively, you can directly use:
     ```
-    tar -zxvf abc_synthesized.tar.gz # The 39 designs for MAPE evaluation
-    tar -zxvf datapath_synthesized.tar.gz # The 35 adders and 36 multipliers for design space exploration.
+    tar -zxvf designs.tar.gz
+    tar -zxvf dataset.tar.gz
     ```
-    After obtaining the raw dataset, there are some preprocessing, like the split of train/valid/test sets.
-    This can be found in `0_prepare_dataset/sequence/process_dataset/transform.py`, you can directly execute it, the generated dataset will be stored in `temp` dir.
 
-## 1. Our Method
+## Continuous Logic Optimization
+1. Our Method
 
 Run the following script:
 
@@ -56,16 +55,16 @@ Run the following script:
 This script performs the following steps:
 
 - Pre-process the dataset  
-- Train a Multi-Task Learning (MTL) model  
+- Train a [MTL model](https://github.com/YiKangOY/Open-ASAP)  
 - Train a diffusion model  
 - Run continuous logic optimization using the diffusion model  
-- Retrieve results from the diffusion-based optimization  
-- Run continuous logic optimization **without** the diffusion model (ablation study)  
+- Retrieve results  
+- Run continuous logic optimization **without** the diffusion model
 - Run t-SNE visualization  
 
 Configuration parameters are specified in `config.yaml`.
 
-## 2. Baseline: [LOSTIN-Based Optimization](https://github.com/lydiawunan/LOSTIN) and [CNN-Based Optimization](https://github.com/ycunxi/FLowGen-CNNs-DAC18)
+2. Baseline: [LOSTIN](https://github.com/lydiawunan/LOSTIN) and [CNN](https://github.com/ycunxi/FLowGen-CNNs-DAC18)
 
 Run the following script:
 
