@@ -20,7 +20,7 @@ CUDA must be install in your computer for GPU support, our cuda version is cuda 
 Opensource EDA tools needed: [yosys](https://github.com/YosysHQ/yosys), [abc](https://github.com/berkeley-abc/abc).
 
 
-## Code Structure
+## Preprocessing datasets
 
 ### 1. Preprocessing RTL into graphs
 
@@ -53,7 +53,7 @@ tar -zxvf dataset.tar.gz
 
 ### 3. Continuous Logic Optimization
 
-You can choose among the following surrogate models (all external to this repo):
+You are free to use any surrogate model as long as it can predict QoR and provide gradient:
 
 | Surrogate Model                                         | Run Command             |
 | ------------------------------------------------------- | ----------------------- |
@@ -61,7 +61,8 @@ You can choose among the following surrogate models (all external to this repo):
 | [**LOSTIN**](https://github.com/lydiawunan/LOSTIN)      | `./logic_opt_lostin.sh` |
 | [**CNN**](https://github.com/ycunxi/FLowGen-CNNs-DAC18) | `./logic_opt_cnn.sh`    |
 
-Each script performs the full pipeline described above, using the selected surrogate model.  
+Each script performs the full pipeline described above, using the selected surrogate model.
+We have made some modification to original surrogate models in our implementation.
 
 Configuration files:
 
