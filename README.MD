@@ -1,3 +1,5 @@
+
+
 # Efficient Continuous Logic Optimization with Diffusion Model
 
 Yikang Ouyang, Xiaofei Yu, Jiadong Zhu, Tinghuan Chen, Yuzhe Ma. In 2025 62th ACM/IEEE Design Automation Conference (DAC).
@@ -69,6 +71,8 @@ Configuration files:
 - `config.yaml`
 - `config_lostin.yaml`  
 - `config_cnn.yaml`
+
+For `config_cnn.yaml`, an empty `surrogate_model.model_path` causes `utils/config_cnn.py` to select the best epoch (minimum MAPE) from `model_output/logs/testLog.csv`.
 
 #### Workflow
 
